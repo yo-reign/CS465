@@ -1,18 +1,26 @@
 const tripsEndpoint = "http://localhost:3000/api/trips";
 const options = {
-    method: 'GET',
+    method: "GET",
     headers: {
-        Accept: 'application/json'
-    }
+        Accept: "application/json",
+    },
 };
-// var fs = require('fs');
-// var trips = JSON.parse(fs.readFileSync('./data/trips.json', 'utf8'));
 
 const travel = async function(req, res, next) {
-    // console.log('TRAVEL CONTROLLER BEGIN');
     await fetch(tripsEndpoint, options)
         .then((res) => res.json())
         .then((json) => {
+            const q = (req.query.q || "").toLowerCase().trim();
+            if (q) {
+                json = (Array.isArray(json) ? json : []).filter((t) => {
+                    const hay = [t.code, t.name, t.resort, t.description]
+                        .filter(Boolean)
+                        .join(" ")
+                        .toLowerCase();
+                    return hay.includes(q);
+                });
+            }
+
             let message = null;
             if (!(json instanceof Array)) {
                 message = "API lookup error";
@@ -22,9 +30,14 @@ const travel = async function(req, res, next) {
                     message = "No trips exist in our database!";
                 }
             }
-            res.render('travel', { title: "Travlr Getaways", trips: json, message });
+            res.render("travel", {
+                title: "Travlr Getaways",
+                trips: json,
+                message,
+                q: req.query.q || "",
+            });
         })
         .catch((err) => res.status(500).send(err.message));
-}
+};
 
 module.exports = { travel };

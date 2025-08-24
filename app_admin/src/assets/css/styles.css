@@ -1,1 +1,27 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Minimal admin helpers to align with wireframe */
+.admin-header h2 {
+  color: #316e66;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.table.trip-table thead th {
+  color: #316e66;
+  text-transform: uppercase;
+}
+
+.btn.btn-info {
+  background: #2c9688;
+  border: 1px solid #2c9688;
+  color: #fff;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.btn.btn-info.btn-sm {
+  padding: 4px 8px;
+  font-size: 0.9rem;
+}

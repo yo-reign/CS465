@@ -1,37 +1,95 @@
 <!DOCTYPE html>
 <!-- Website template by freewebsitetemplates.com -->
 <html>
-<head>
-	<meta charset="UTF-8">
-	<title>Dive Sites - Bhaccasyoniztas Beach Resort Website Template</title>
-	<link rel="stylesheet" href="css/style.css" type="text/css">
-</head>
-<body>
-	<div id="background">
-		<div id="page">
-			{{> header}}
-			<div id="contents">
-				<div class="box">
-					<div>
-						<div class="body">
-							<h1>Travel</h1>
-							<ul id="sites">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Travlr Getaways | Travel</title>
+    <link rel="stylesheet" href="css/style.css" type="text/css" />
+  </head>
+  <body>
+    <div id="background">
+      <div id="page">
+        {{> header}}
+        <div id="contents">
+          <div class="box">
+            <div>
+              <div class="body">
+                <h1>Travel</h1>
 
-								{{#each trips}}
-										<li>
-											<a href="/api/trips/{{this.code}}"><img src="images/{{this.image}}" alt="Img"></a>
-											<h2><a href="/travel">{{this.name}}</a></h2>
-											{{{this.description}}}
-										</li>
-								{{/each}}
+                {{#if message}}
+                <p>{{message}}</p>
+                {{/if}}
 
-							</ul>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		{{> footer}}
-	</div>
-</body>
+                <div class="trip-header">
+                  <div></div>
+                  <div class="trip-actions">
+                    <form method="get" action="/travel" class="trip-search">
+                      <input
+                        type="text"
+                        name="q"
+                        placeholder="search travel"
+                        value="{{q}}"
+                        aria-label="Search travel"
+                      />
+                    </form>
+                    <a class="btn-add-trip" href="/admin" title="Add a Trip"
+                      >Add a Trip</a
+                    >
+                  </div>
+                </div>
+
+                <table class="trip-table" aria-label="Travel packages">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Length</th>
+                      <th>Start</th>
+                      <th>Resort</th>
+                      <th>Per Person</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{#each trips}}
+                    <tr>
+                      <td><a href="/api/trips/{{this.code}}">{{this.code}}</a></td>
+                      <td>{{this.name}}</td>
+                      <td>{{this.length}}</td>
+                      <td>{{this.start}}</td>
+                      <td>{{this.resort}}</td>
+                      <td>{{this.perPerson}}</td>
+                      <td>
+                        <a
+                          class="edit-link"
+                          href="/admin"
+                          data-code="{{this.code}}"
+                          title="Edit {{this.code}}"
+                          >Edit</a
+                        >
+                      </td>
+                    </tr>
+                    {{/each}}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {{> footer}}
+    </div>
+
+    <script>
+      // Stash tripCode so the Angular admin can open the edit form
+      document.addEventListener("click", function (e) {
+        const a = e.target.closest(".edit-link");
+        if (a && a.dataset.code) {
+          try {
+            localStorage.setItem("tripCode", a.dataset.code);
+          } catch (_) {}
+        }
+      });
+    </script>
+  </body>
 </html>

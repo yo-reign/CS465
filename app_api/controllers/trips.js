@@ -3,68 +3,54 @@ const Trip = require('../models/travlr'); // Register model
 const Model = mongoose.model('trips');
 
 // GET: /trips - lists all the trips
-// Regardless of outcome, response must include HTML status code
-// and JSON message to the requesting client
 const tripList = async (req, res) => {
-    const q = await Model.find({}).exec();
-
-    if (!q) { // Database returned no data
-        return res.status(404).json(err);
-    } else { // Return resulting trip list
-        return res.status(200).json(q);
+    try {
+        const trips = await Model.find({}).exec();
+        return res.status(200).json(trips || []);
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
     }
 };
 
+// GET: /trips/:tripCode - find by code
 const tripsFindByCode = async (req, res) => {
-    const q = await Model.find({
-        'code': req.params.tripCode
-    }).exec();
-
-    if (!q) { // Database returned no data
-        return res.status(404).json(err);
-    } else { // Return resulting trip list
-        return res.status(200).json(q);
+    try {
+        const docs = await Model.find({ code: req.params.tripCode }).exec();
+        if (!docs || docs.length === 0) {
+            return res.status(404).json({ message: 'Trip not found' });
+        }
+        return res.status(200).json(docs);
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
     }
 };
 
-// POST: /trips - Adds a new Trip
-// Regardless of outcome, response must include HTML status code
-// and JSON message to the requesting client
+// POST: /trips - add a new trip
 const tripsAddTrip = async (req, res) => {
-    const newTrip = new Trip({
-        code: req.body.code,
-        name: req.body.name,
-        length: req.body.length,
-        start: req.body.start,
-        resort: req.body.resort,
-        perPerson: req.body.perPerson,
-        image: req.body.image,
-        description: req.body.description,
-    });
+    try {
+        const newTrip = new Trip({
+            code: req.body.code,
+            name: req.body.name,
+            length: req.body.length,
+            start: req.body.start,
+            resort: req.body.resort,
+            perPerson: req.body.perPerson,
+            image: req.body.image,
+            description: req.body.description,
+        });
 
-    const q = await newTrip.save();
-
-    if (!q) {
-        // Database returned no data
-        return res.status(400).json(err);
-    } else { // Return new trip
-        return res.status(200).json(q);
+        const saved = await newTrip.save();
+        return res.status(201).json(saved);
+    } catch (err) {
+        return res.status(400).json({ error: err.message });
     }
-
-    // debug:
-    // console.log(q);
 };
 
-// PUT: /trips/:tripCode - Adds a new Trip
-// Regardless of outcome, response must include HTML status code
-// and JSON message to the requesting client
+// PUT: /trips/:tripCode - update an existing trip
 const tripsUpdateTrip = async (req, res) => {
-    // Uncomment for debugging
-    console.log(req.params);
-    console.log(req.body);
-    const q = await Model
-        .findOneAndUpdate(
-            { 'code': req.params.tripCode },
+    try {
+        const updated = await Model.findOneAndUpdate(
+            { code: req.params.tripCode },
             {
                 code: req.body.code,
                 name: req.body.name,
@@ -73,28 +59,23 @@ const tripsUpdateTrip = async (req, res) => {
                 resort: req.body.resort,
                 perPerson: req.body.perPerson,
                 image: req.body.image,
-                description: req.body.description
-            }
-        )
-        .exec();
-    if (!q) { // Database returned no data
-        return res
-            .status(400)
-            .json(err);
-    } else { // Return resulting updated trip
-        return res
-            .status(201)
-            .json(q);
+                description: req.body.description,
+            },
+            { new: true, runValidators: true }
+        ).exec();
+
+        if (!updated) {
+            return res.status(404).json({ message: 'Trip not found' });
+        }
+        return res.status(200).json(updated);
+    } catch (err) {
+        return res.status(400).json({ error: err.message });
     }
-    // Uncomment the following line to show results of
-    operation
-    // on the console
-    // console.log(q);
 };
 
 module.exports = {
     tripList,
     tripsFindByCode,
     tripsAddTrip,
-    tripsUpdateTrip
+    tripsUpdateTrip,
 };

@@ -24,30 +24,38 @@ var app = express();
 
 // view engine setup
 app.set('views', path.join(__dirname, 'app_server', 'views'));
-
 handlebars.registerPartials(__dirname + '/app_server/views/partials');
-
 app.set('view engine', 'hbs');
 
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
 app.use(passport.initialize());
 
-// Enable CORS
+// CORS for API (Angular admin/dev)
 app.use('/api', function(req, res, next) {
   res.header('Access-Control-Allow-Origin', 'http://localhost:4200');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header(
+    'Access-Control-Allow-Headers',
+    'Origin, X-Requested-With, Content-Type, Accept, Authorization'
+  );
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
   next();
 });
 
+// Canonical route redirects (avoid mixing .html and Express routes)
+app.get(['/index.html'], (req, res) => res.redirect(301, '/'));
+app.get(['/travel.html'], (req, res) => res.redirect(301, '/travel'));
+
+// Register routes BEFORE static so "/" renders index.hbs
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/travel', travelRouter);
 app.use('/api', apiRouter);
+
+// Static assets and legacy pages
+app.use(express.static(path.join(__dirname, 'public')));
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
@@ -56,11 +64,8 @@ app.use(function(req, res, next) {
 
 // error handler
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  // render the error page
   res.status(err.status || 500);
   res.render('error');
 });
@@ -68,9 +73,7 @@ app.use(function(err, req, res, next) {
 // Catch unauthorized error and create 401
 app.use((err, req, res, next) => {
   if (err.name === 'UnauthorizedError') {
-    res
-      .status(401)
-      .json({ "message": err.name + ": " + err.message });
+    res.status(401).json({ message: err.name + ': ' + err.message });
   }
 });
 

@@ -1,10 +1,57 @@
-<!-- <pre>{{trips | json}}</pre> -->
-<div *ngIf="isLoggedIn()">
-  <button (click)="addTrip()" class ="btn btn-info">Add Trip</button>
-</div>
-<div class="row">
-  <div *ngFor="let trip of trips" class="col-md-4">
-    <app-trip-card [trip]="trip" class="card-deck mt-2"></app-trip-card>
+<div
+  class="admin-header"
+  style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;"
+>
+  <h2 style="margin:0;">Travel</h2>
+  <div class="admin-actions" style="display:flex;gap:10px;align-items:center;">
+    <input
+      #searchBox
+      type="text"
+      [value]="q"
+      (input)="onSearch(searchBox.value)"
+      placeholder="search travel"
+      aria-label="Search travel"
+      style="height:32px;padding:0 8px;border:1px solid #ccc;border-radius:4px;width:220px;"
+    />
+    <button *ngIf="isLoggedIn()" (click)="addTrip()" class="btn btn-info">
+      Add Trip
+    </button>
   </div>
 </div>
 
+<p *ngIf="message">{{ message }}</p>
+
+<table class="table trip-table" style="width:100%;border-collapse:collapse;">
+  <thead>
+    <tr>
+      <th style="text-align:left;padding:8px;border-bottom:1px solid #ddd;">ID</th>
+      <th style="text-align:left;padding:8px;border-bottom:1px solid #ddd;">Name</th>
+      <th style="text-align:left;padding:8px;border-bottom:1px solid #ddd;">Length</th>
+      <th style="text-align:left;padding:8px;border-bottom:1px solid #ddd;">Start</th>
+      <th style="text-align:left;padding:8px;border-bottom:1px solid #ddd;">Resort</th>
+      <th style="text-align:left;padding:8px;border-bottom:1px solid #ddd;">Per Person</th>
+      <th style="text-align:left;padding:8px;border-bottom:1px solid #ddd;"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let trip of viewTrips">
+      <td style="padding:8px;">{{ trip.code }}</td>
+      <td style="padding:8px;">{{ trip.name }}</td>
+      <td style="padding:8px;">{{ trip.length }}</td>
+      <td style="padding:8px;">{{ trip.start }}</td>
+      <td style="padding:8px;">{{ trip.resort }}</td>
+      <td style="padding:8px;">
+        {{ trip.perPerson | currency: 'USD':'symbol' }}
+      </td>
+      <td style="padding:8px;">
+        <button
+          *ngIf="isLoggedIn()"
+          class="btn btn-info btn-sm"
+          (click)="editTrip(trip)"
+        >
+          Edit
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>

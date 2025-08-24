@@ -1,2 +1,76 @@
-<h1>{{title}}</h1>
-<p>Welcome to {{title}}</p>
+<!DOCTYPE html>
+<!-- Website template by freewebsitetemplates.com -->
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{title}}</title>
+    <link rel="stylesheet" href="css/style.css" type="text/css" />
+  </head>
+  <body>
+    <div id="background">
+      <div id="page">
+        {{> header}}
+        <div id="contents">
+          <div id="adbox">
+            <img src="images/sea-sound.jpg" alt="Img" />
+            <h1>Enjoy the Summer with Us!</h1>
+            <p>
+              Welcome to Travlr Getaways. Browse our latest trips on the Travel
+              page and manage itineraries through the Admin site.
+            </p>
+          </div>
+          <div id="main">
+            <div class="box">
+              <div>
+                <div>
+                  <h3>Latest Blog</h3>
+                  <ul>
+                    <li>
+                      <h4><a href="/news.html">Top Destinations</a></h4>
+                      <span>April 02, 2025</span>
+                      <p>
+                        Discover beaches, cruises, and mountains—plan your next
+                        getaway today.
+                      </p>
+                    </li>
+                    <li>
+                      <h4><a href="/news.html">Travel Tips</a></h4>
+                      <span>May 29, 2025</span>
+                      <p>
+                        Packing, planning, and saving—simple ideas for a better
+                        trip.
+                      </p>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div id="testimonials" class="box">
+              <div>
+                <div>
+                  <h3>Testimonials</h3>
+                  <p>
+                    “Great service and easy booking. We loved our reef tour!”
+                    <span>- <a href="/">A Happy Traveler</a></span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="sidebar">
+            <div class="section">
+              <a href="/rooms.html"><img src="images/rooms.png" alt="Img" /></a>
+            </div>
+            <div class="section">
+              <a href="/travel"><img src="images/dive-site.png" alt="Img" /></a>
+            </div>
+            <div class="section">
+              <a href="/meals.html"><img src="images/food.png" alt="Img" /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {{> footer}}
+    </div>
+  </body>
+</html>
